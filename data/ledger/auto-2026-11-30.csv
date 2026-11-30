@@ -1,0 +1,3 @@
+companyId,effectiveDate,type,value,sourceUrl,note
+dfdv,2026-11-30,holdings,2628799,https://www.sec.gov/Archives/edgar/data/1805526/000180552626000186/dfdv-exx991_113026.htm,"auto: 8-K 2026-11-30 (Ex. 99.1): +4,308 SOL vs 2026-11-23; release gives no separate as-of date, so the release date is used. The evidence is a fragment of the sentence, because the fetch tool would not return the full sentence."
+mstr,2026-11-29,holdings,852500,https://www.sec.gov/Archives/edgar/data/1050446/000119312526480940/mstr-20261130.htm,"auto: 8-K 2026-11-30: +1,195 BTC for Nov 23-29 (~$71.5M); total 852,500 as of 2026-11-29. api.strategy.com bitcoinKpis also shows 852,500. Evidence is the table row, not a verbatim sentence."
