@@ -1,0 +1,3 @@
+companyId,effectiveDate,type,value,sourceUrl,note
+dfdv,2026-12-14,holdings,2638966,https://www.sec.gov/Archives/edgar/data/1805526/000180552626000208/dfdv-exx991_121426.htm,"auto: 8-K 2026-12-14 (Ex. 99.1): +5,249 SOL, total 2,638,966 SOL and SOL equivalents. The release gives no separate ""as of"" date, so I used the release date, as the ledger did for the 12-07 entry."
+mstr,2026-12-13,holdings,853500,https://www.sec.gov/Archives/edgar/data/1050446/000119312526495265/mstr-20261214.htm,"auto: 8-K 2026-12-14: +500 BTC, aggregate 853,500 as of 2026-12-13 (table row, no prose sentence; evidence is the flattened table row). The document URL mstr-20261214.htm was inferred from the filing's naming pattern and read successfully. api.strategy.com also shows 853,500."
