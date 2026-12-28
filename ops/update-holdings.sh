@@ -34,14 +34,20 @@ $(tail -n 12 "$LOG")"; exit 1; }
 cd "$REPO" || fail "repo missing"
 grep -q '^SEC_USER_AGENT=..' config/deploy.env || fail "SEC_USER_AGENT is not set in config/deploy.env"
 
+# Stops a process with everything it started, so a hung research run does not go on in the background.
+kill_tree() { local c sig=${2:--TERM}; for c in $(pgrep -P $1); do kill_tree $c $sig; done; kill $sig $1 2>/dev/null; return 0; }
+
 OUT=$(mktemp -t holdings-out)
-# Watchdog: one research run per company; kill the whole thing after 90 minutes.
-caffeinate -i -s npm run --silent update-holdings -- "$@" 2>&1 | tee "$OUT" &
+# Not `| tee`: `$!` and `wait` would be tee's, so failed runs counted as rc=0 (all four companies failed on 2026-11-13
+# and 2026-12-11 without a message) and the deadline stopped tee only.
+caffeinate -i -s npm run --silent update-holdings -- "$@" > >(tee "$OUT") 2>&1 &
 run_pid=$!
-( sleep 5400; echo "WATCHDOG: 90 min deadline hit, killing run"; pkill -P $run_pid; kill $run_pid ) 2>/dev/null &
+# Watchdog: one research run per company; kill the whole thing after 90 minutes.
+( sleep 5400; echo "WATCHDOG: 90 min deadline hit, killing run"; kill_tree $run_pid; sleep 15; kill_tree $run_pid -KILL ) &
 wd_pid=$!
 wait $run_pid; rc=$?
-kill $wd_pid 2>/dev/null
+kill_tree $wd_pid
+sleep 1   # tee writes the last lines
 echo "=== $(date) exited rc=$rc ==="
 
 # Commit and push the auto-*.csv records of what was added. Only those paths are committed, so
@@ -55,7 +61,8 @@ commit_records() {
     git push -q origin HEAD ||
     notify "⚠️ premium-watch: holdings records not committed/pushed, see $LOG"
 }
-[ $rc -eq 0 ] && commit_records
+# Whatever rc is: one company's error must not leave the others' records behind.
+commit_records
 
 SUMMARY=$(sed -n '/^holdings update /,$p' "$OUT")
 if [ $rc -eq 0 ] && [ -n "$SUMMARY" ]; then
